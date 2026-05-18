@@ -1,4 +1,5 @@
 "use client";
+
 import { getDataPath, getImgPath } from "@/utils/image";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,9 @@ const LatestWork = () => {
     const fetchData = async () => {
       try {
         const res = await fetch(getDataPath("/data/work-data.json"));
+
         if (!res.ok) throw new Error("Failed to fetch");
+
         const data = await res.json();
         setWorkData(data?.workData || []);
       } catch (error) {
@@ -27,13 +30,16 @@ const LatestWork = () => {
       <div className="bg-softGray">
         <div className="container">
           <div className="py-16 xl:py-32">
+            {/* HEADING */}
             <div className="flex items-center justify-between gap-2 border-b border-black pb-7 mb-9 md:mb-16">
               <h2>Latest Works</h2>
+
               <p className="text-xl text-orange-500">
-                ( {workData.length} )
+                ({workData.length})
               </p>
             </div>
 
+            {/* GRID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6 xl:gap-y-12">
               {workData.map((value: any, index: number) => {
                 return (
@@ -41,65 +47,76 @@ const LatestWork = () => {
                     key={index}
                     className="group flex flex-col gap-3 xl:gap-6"
                   >
-                    {/* IMAGE + OVERLAY */}
-                    <div className="relative">
+                    {/* IMAGE */}
+                    <div className="relative overflow-hidden rounded-lg">
                       <Image
                         src={getImgPath(value?.image)}
                         alt={value?.title}
                         width={570}
                         height={414}
-                        className="rounded-lg w-full h-full object-cover"
+                        className="w-full h-full object-cover rounded-lg"
                       />
 
-                      {/* 🔥 FIXED LINK */}
+                      {/* OVERLAY */}
                       <Link
                         href={value?.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="absolute top-0 left-0 backdrop-blur-xs bg-primary/15 w-full h-full hidden group-hover:flex rounded-lg"
+                        className="
+                          absolute inset-0
+                          flex items-center justify-center
+                          bg-primary/15 backdrop-blur-xs
+                          
+                          opacity-100
+                          sm:opacity-0
+                          sm:group-hover:opacity-100
+                          
+                          transition duration-300
+                        "
                       >
-                        <span className="flex justify-center items-center p-5 w-full">
-                          <svg
-                            width="65"
+                        <svg
+                          width="65"
+                          height="64"
+                          viewBox="0 0 65 64"
+                          fill="none"
+                        >
+                          <rect
+                            x="0.333374"
+                            width="64"
                             height="64"
-                            viewBox="0 0 65 64"
-                            fill="none"
-                          >
-                            <rect
-                              x="0.333374"
-                              width="64"
-                              height="64"
-                              rx="32"
-                              fill="#FE4300"
-                            />
-                            <path
-                              d="M25.6667 25.3333H39M39 25.3333V38.6666M39 25.3333L25.6667 38.6666"
-                              stroke="#FFF"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </span>
+                            rx="32"
+                            fill="#FE4300"
+                          />
+
+                          <path
+                            d="M25.6667 25.3333H39M39 25.3333V38.6666M39 25.3333L25.6667 38.6666"
+                            stroke="#FFF"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </Link>
                     </div>
 
                     {/* CONTENT */}
                     <div className="flex flex-col gap-0 xl:gap-2">
                       <div className="flex items-center justify-between">
-                        {/* 🔥 TITLE CLICKABLE */}
+                        {/* TITLE */}
                         <Link
                           href={value?.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <h5 className="hover:text-orange-500 transition">
+                          <h5 className="hover:text-orange-500 transition duration-300">
                             {value?.title}
                           </h5>
                         </Link>
 
                         <Image
-                          src={getImgPath("/images/icon/right-arrow-icon.svg")}
+                          src={getImgPath(
+                            "/images/icon/right-arrow-icon.svg"
+                          )}
                           alt="right-arrow-icon"
                           width={30}
                           height={30}
