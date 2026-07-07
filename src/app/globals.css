@@ -10,8 +10,41 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
+  cursor: none;
 }
 
+/* ===== CUSTOM CURSOR ===== */
+.cursor-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: #FE4300;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+  mix-blend-mode: multiply;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #FE4300;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease, width 0.25s ease, height 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+  opacity: 0.6;
+}
+
+body:hover .cursor-ring {
+  opacity: 1;
+}
+
+/* ===== BUTTON HOVER FX ===== */
 button::before {
   content: "";
   position: absolute;
@@ -28,6 +61,7 @@ button:hover::before {
   height: 100%;
 }
 
+/* ===== WAVE EMOJI ===== */
 .wave {
   animation-name: wave-animation;
   animation-duration: 2.5s;
@@ -47,9 +81,195 @@ button:hover::before {
   100% { transform: rotate( 0.0deg) }
 }
 
+/* ===== ANIMATED GRADIENT TEXT ===== */
+@keyframes gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
 
+.gradient-text {
+  background: linear-gradient(135deg, #FE4300, #ff6b35, #ff8c42, #FE4300);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease infinite;
+}
 
+/* ===== GLITCH EFFECT ===== */
+@keyframes glitch {
+  0% { text-shadow: 2px 0 #FE4300, -2px 0 #00cfff; }
+  25% { text-shadow: -2px 0 #FE4300, 2px 0 #00cfff; }
+  50% { text-shadow: 2px 2px #FE4300, -2px -2px #00cfff; }
+  75% { text-shadow: -2px 2px #FE4300, 2px -2px #00cfff; }
+  100% { text-shadow: 2px 0 #FE4300, -2px 0 #00cfff; }
+}
 
+/* ===== FLOATING ANIMATION ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-12px) rotate(1deg); }
+  66%       { transform: translateY(-6px) rotate(-1deg); }
+}
+
+.float-anim {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* ===== PULSE RING ===== */
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  70%  { transform: scale(1.4); opacity: 0; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.pulse-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #FE4300;
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+/* ===== SHIMMER ===== */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent 25%, rgba(254,67,0,0.15) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+
+/* ===== SCROLL REVEAL CLASSES (fallback) ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== MAGNETIC BUTTON ===== */
+.magnetic-btn {
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ===== NOISE TEXTURE OVERLAY ===== */
+.noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== SKILL CARD GLOW ===== */
+.skill-card {
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.skill-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, transparent, rgba(254,67,0,0.2), transparent);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.skill-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(254,67,0,0.15), 0 5px 15px rgba(0,0,0,0.08);
+}
+.skill-card:hover::before {
+  opacity: 1;
+}
+
+/* ===== WORK CARD HOVER ===== */
+.work-card-img {
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.work-card:hover .work-card-img {
+  transform: scale(1.05);
+}
+
+/* ===== TYPEWRITER CURSOR ===== */
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.typewriter-cursor {
+  display: inline-block;
+  width: 3px;
+  background: #FE4300;
+  animation: blink-cursor 0.8s ease infinite;
+  margin-left: 4px;
+  vertical-align: text-bottom;
+}
+
+/* ===== ORBITING DOTS ===== */
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(70px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(70px) rotate(-360deg); }
+}
+@keyframes orbit2 {
+  from { transform: rotate(180deg) translateX(50px) rotate(-180deg); }
+  to   { transform: rotate(540deg) translateX(50px) rotate(-540deg); }
+}
+
+/* ===== EXPERIENCE TIMELINE LINE ===== */
+@keyframes line-draw {
+  from { height: 0; }
+  to   { height: 100%; }
+}
+
+/* ===== CONTACT SECTION INPUT UNDERLINE SLIDE ===== */
+.input-anim {
+  position: relative;
+}
+.input-anim::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: #FE4300;
+  transition: width 0.4s ease;
+}
+.input-anim:focus-within::after {
+  width: 100%;
+}
+
+/* ===== STAGGER APPEAR ===== */
+@keyframes stagger-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== FOOTER GLOW LINE ===== */
+@keyframes glow-line {
+  0%, 100% { box-shadow: 0 0 0px rgba(254,67,0,0); }
+  50%       { box-shadow: 0 0 12px rgba(254,67,0,0.5); }
+}
+.glow-line {
+  animation: glow-line 3s ease-in-out infinite;
+}
+
+/* ===== HERO PARTICLES ===== */
+@keyframes particle-float {
+  0%   { transform: translateY(0) translateX(0) scale(1);   opacity: 0.7; }
+  50%  { transform: translateY(-30px) translateX(15px) scale(1.2); opacity: 1; }
+  100% { transform: translateY(-60px) translateX(-5px) scale(0.8); opacity: 0; }
+}
 
 @theme {
   --color-primary: #FE4300;
@@ -107,6 +327,11 @@ button:hover::before {
   body {
     background: white !important;
     color: black !important;
+    cursor: auto;
+  }
+
+  .cursor-dot, .cursor-ring {
+    display: none !important;
   }
 
   header, footer, .navbar, .no-print {
@@ -122,6 +347,8 @@ button:hover::before {
   * {
     box-shadow: none !important;
     background: transparent !important;
+    animation: none !important;
+    transition: none !important;
   }
 
   html, body {

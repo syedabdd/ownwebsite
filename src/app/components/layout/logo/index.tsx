@@ -7,10 +7,11 @@ const Logo = () => {
     <>
       <Link href="/">
         <Image
-          src={getImgPath("/images/logo/logo.svg")}
+          src={getImgPath("/image.png")}
           alt="logo"
           width={70}
           height={70}
+          className="rounded-full"
         />
       </Link>
     </>
