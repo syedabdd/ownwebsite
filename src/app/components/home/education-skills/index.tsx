@@ -1,151 +1,96 @@
 "use client";
-import { getDataPath, getImgPath } from "@/utils/image";
+
+import { getImgPath } from "@/utils/image";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import pageData from "../../../../../public/data/page-data.json";
+import SectionHeading from "../../ui/section-heading";
+import { EASE, Reveal } from "../../ui/reveal";
+
+const { education, skills } = pageData.educationData;
+
+// Feed the pointer position to the card so its highlight follows the cursor
+const trackPointer = (e: React.MouseEvent<HTMLDivElement>) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+};
 
 const EducationSkills = () => {
-  const [educationData, setEductionData] = useState<any>(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await fetch(getDataPath("/data/page-data.json"));
-        if (!res.ok) throw new Error("Failed to fetch");
-        const data = await res.json();
-        setEductionData(data?.educationData);
-      } catch (error) {
-        console.error("Error fetching services:", error);
-      }
-    };
-    fetchData();
-  }, []);
-
   return (
     <section id="education">
-      <div className="border-t border-softGray overflow-hidden">
+      <div className="border-t border-black/10 overflow-hidden">
         <div className="container relative z-10">
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <Image
-              src={getImgPath("/images/home/education-skill/edu-skill-vector.svg")}
-              alt="vector"
-              width={260}
-              height={170}
-              className="no-print absolute top-0 left-0 transform -translate-y-1/2"
-            />
-          </motion.div>
+          <Image
+            src={getImgPath("/images/home/education-skill/edu-skill-vector.svg")}
+            alt=""
+            width={260}
+            height={170}
+            className="no-print absolute top-0 left-0 -translate-y-1/2 animate-float"
+          />
 
           <div className="relative z-10 py-16 md:py-32">
-            {/* Heading */}
-            <motion.div
-              className="flex items-center justify-between gap-2 border-b border-black pb-7 mb-9 xl:mb-16"
-              initial={{ opacity: 0, x: -60 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <h2>Education &amp; Skills</h2>
-              <motion.p
-                className="text-xl text-orange-500"
-                animate={{ opacity: [1, 0.4, 1] }}
-                transition={{ duration: 2.5, repeat: Infinity }}
-              >
-                ( 03 )
-              </motion.p>
-            </motion.div>
+            <SectionHeading title="Education & Skills" index="03" />
 
-            <div className="flex flex-col lg:flex-row gap-10 xl:gap-20">
+            <div className="flex flex-col lg:flex-row gap-12 xl:gap-20">
               {/* Education list */}
-              <div className="w-full lg:max-w-md flex flex-col gap-0 xl:gap-8">
-                {educationData?.education?.map((value: any, index: number) => (
-                  <motion.div
-                    key={index}
-                    className="flex items-start gap-6 group"
-                    initial={{ opacity: 0, x: -40 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: index * 0.15 }}
-                    whileHover={{ x: 8 }}
-                  >
-                    <motion.div
-                      className="no-print mt-2.5 w-3.5 h-3.5 rounded-full border border-black bg-white flex items-center justify-center flex-shrink-0"
-                      whileHover={{ borderColor: "#FE4300", scale: 1.3 }}
-                      transition={{ type: "spring", stiffness: 300 }}
-                    >
-                      <div className="w-1.5 h-1.5 rounded-full bg-black group-hover:bg-primary transition-colors duration-300" />
-                    </motion.div>
-                    <div className="flex-1 flex flex-col gap-2">
-                      <h5 className="group-hover:text-primary transition-colors duration-300">{value?.title}</h5>
-                      <p className="font-normal">{value?.description}</p>
+              <div className="w-full lg:max-w-md flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
+                {education.map((value, index) => (
+                  <Reveal key={value.title} delay={index * 0.12} x={-24} y={0}>
+                    <div className="group relative rounded-3xl border border-black/10 bg-white p-6 xl:p-7 transition-all duration-500 ease-expo hover:border-primary/40 hover:shadow-[0_24px_48px_-24px_rgba(254,67,0,0.35)] hover:-translate-y-1">
+                      <span className="no-print absolute top-7 right-6 text-sm font-medium text-secondary tabular-nums transition-colors duration-300 group-hover:text-primary">
+                        0{index + 1}
+                      </span>
+                      <h5 className="font-semibold text-ink pr-10 transition-colors duration-300 group-hover:text-primary">
+                        {value.title}
+                      </h5>
+                      <p className="font-normal mt-2.5 leading-relaxed">{value.description}</p>
                     </div>
-                  </motion.div>
+                  </Reveal>
                 ))}
               </div>
 
               {/* Skills grid */}
-              <div className="grid grid-cols-2 xs:grid-cols-3 gap-5 xl:gap-7 w-full">
-                {educationData?.skills?.map((value: any, index: number) => (
+              <div className="grid grid-cols-2 xs:grid-cols-3 gap-4 xl:gap-6 w-full">
+                {skills.map((value, index) => (
                   <motion.div
-                    key={index}
-                    className="skill-card p-4 xl:p-6 border border-softGray rounded-lg flex flex-col gap-5 sm:gap-10 items-center justify-between bg-white"
-                    initial={{ opacity: 0, y: 40, scale: 0.9 }}
+                    key={value.name}
+                    initial={{ opacity: 0, y: 36, scale: 0.94 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{
-                      duration: 0.55,
-                      delay: index * 0.07,
-                      type: "spring",
-                      stiffness: 150,
-                    }}
-                    whileHover={{
-                      y: -8,
-                      scale: 1.05,
-                      boxShadow: "0 20px 40px rgba(254,67,0,0.15), 0 5px 15px rgba(0,0,0,0.08)",
-                    }}
+                    viewport={{ once: true, margin: "0px 0px -50px 0px" }}
+                    transition={{ duration: 0.8, delay: (index % 3) * 0.08, ease: EASE }}
                   >
-                    <div className="flex flex-col items-center gap-5">
-                      <motion.div
-                        whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
-                        transition={{ duration: 0.5 }}
-                      >
-                        <Image
-                          src={getImgPath(value?.icon)}
-                          alt="icon"
-                          width={70}
-                          height={70}
-                        />
-                      </motion.div>
-                      <p className="text-black font-normal text-center">{value?.name}</p>
-                    </div>
-                    {/* Rating dots */}
-                    <div className="flex gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <motion.svg
-                          key={i}
-                          width="9"
-                          height="9"
-                          viewBox="0 0 9 9"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                          initial={{ scale: 0 }}
-                          whileInView={{ scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: index * 0.07 + i * 0.08, type: "spring", stiffness: 300 }}
-                          whileHover={{ scale: 1.6 }}
-                        >
-                          <rect
-                            width="9"
-                            height="9"
-                            rx="4.5"
-                            fill={i < value?.rating ? "#FE4300" : "#C0D8E0"}
+                    <div
+                      onMouseMove={trackPointer}
+                      className="spotlight-card group h-full p-5 xl:p-7 border border-black/10 rounded-3xl flex flex-col gap-6 sm:gap-8 items-center justify-between bg-white"
+                    >
+                      <div className="flex flex-col items-center gap-4">
+                        <div className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center transition-transform duration-500 ease-expo group-hover:scale-110 group-hover:-rotate-6">
+                          <Image
+                            src={getImgPath(value.icon)}
+                            alt=""
+                            width={64}
+                            height={64}
+                            className="max-w-full max-h-full object-contain"
                           />
-                        </motion.svg>
-                      ))}
+                        </div>
+                        <p className="text-ink font-medium text-center">{value.name}</p>
+                      </div>
+
+                      {/* Rating */}
+                      <div className="flex gap-1.5" role="img" aria-label={`${value.rating} out of 5`}>
+                        {[...Array(5)].map((_, i) => (
+                          <motion.span
+                            key={i}
+                            className={`h-1.5 w-5 rounded-full ${i < value.rating ? "bg-primary" : "bg-mistGray"}`}
+                            initial={{ scaleX: 0, opacity: 0 }}
+                            whileInView={{ scaleX: 1, opacity: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: 0.3 + (index % 3) * 0.08 + i * 0.07, ease: EASE }}
+                            style={{ originX: 0 }}
+                          />
+                        ))}
+                      </div>
                     </div>
                   </motion.div>
                 ))}

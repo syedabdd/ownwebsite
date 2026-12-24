@@ -4,10 +4,13 @@ import "./globals.css";
 import Header from "./components/layout/header";
 import Footer from "./components/layout/footer";
 import CustomCursor from "./components/layout/cursor";
+import Providers from "./components/ui/providers";
+import ScrollProgress from "./components/ui/scroll-progress";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -22,11 +25,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={bricolageGrotesque.className}>
-        <CustomCursor />
-        <Header />
-        {children}
-        <Footer/>
+      <body id="top" className={bricolageGrotesque.className}>
+        <Providers>
+          <ScrollProgress />
+          <CustomCursor />
+          <Header />
+          {children}
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

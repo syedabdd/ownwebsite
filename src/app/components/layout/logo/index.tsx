@@ -1,20 +1,18 @@
 import { getImgPath } from "@/utils/image";
 import Image from "next/image";
-import Link from "next/link";
 
-const Logo = () => {
+const Logo = ({ size = 52 }: { size?: number }) => {
   return (
-    <>
-      <Link href="/">
-        <Image
-          src={getImgPath("/image.png")}
-          alt="logo"
-          width={70}
-          height={70}
-          className="rounded-full"
-        />
-      </Link>
-    </>
+    <a href="#top" aria-label="Back to top" className="block shrink-0">
+      <Image
+        src={getImgPath("/image.png")}
+        alt="Syed Abdullah"
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="rounded-full object-cover ring-2 ring-white shadow-md transition-[width,height] duration-700 ease-expo"
+      />
+    </a>
   );
 };
 

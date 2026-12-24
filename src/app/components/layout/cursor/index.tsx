@@ -1,82 +1,96 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+
+type CursorMode = "default" | "hover" | "view";
+
+const INTERACTIVE = "a, button, [role='button'], input, textarea, select, label";
 
 const CustomCursor = () => {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [mode, setMode] = useState<CursorMode>("default");
+  const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  // The ring trails the dot on a spring, moved with transforms only (no layout work)
+  const ringX = useSpring(x, { stiffness: 260, damping: 26, mass: 0.5 });
+  const ringY = useSpring(y, { stiffness: 260, damping: 26, mass: 0.5 });
 
   useEffect(() => {
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!finePointer.matches) return;
 
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let ringX = mouseX;
-    let ringY = mouseY;
-    let animId: number;
+    setEnabled(true);
+    document.documentElement.classList.add("has-custom-cursor");
 
     const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dot.style.left = `${mouseX}px`;
-      dot.style.top  = `${mouseY}px`;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      setVisible(true);
     };
 
-    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-    const animate = () => {
-      ringX = lerp(ringX, mouseX, 0.1);
-      ringY = lerp(ringY, mouseY, 0.1);
-      ring.style.left = `${ringX}px`;
-      ring.style.top  = `${ringY}px`;
-      animId = requestAnimationFrame(animate);
-    };
-    animate();
-
-    // Hover effect on interactive elements
-    const addHover = () => {
-      dot.style.width  = "16px";
-      dot.style.height = "16px";
-      ring.style.width  = "56px";
-      ring.style.height = "56px";
-      ring.style.borderColor = "#FE4300";
-      ring.style.opacity = "1";
-    };
-    const removeHover = () => {
-      dot.style.width  = "8px";
-      dot.style.height = "8px";
-      ring.style.width  = "36px";
-      ring.style.height = "36px";
-      ring.style.borderColor = "#FE4300";
-      ring.style.opacity = "0.6";
+    const onOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest) return;
+      if (target.closest("[data-cursor='view']")) setMode("view");
+      else if (target.closest(INTERACTIVE)) setMode("hover");
+      else setMode("default");
     };
 
-    const interactables = document.querySelectorAll(
-      "a, button, [role='button'], input, textarea, select, label"
-    );
-    interactables.forEach((el) => {
-      el.addEventListener("mouseenter", addHover);
-      el.addEventListener("mouseleave", removeHover);
-    });
+    const onLeave = () => setVisible(false);
+    const onDown = () => setPressed(true);
+    const onUp = () => setPressed(false);
 
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseover", onOver, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onLeave);
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
 
     return () => {
+      document.documentElement.classList.remove("has-custom-cursor");
       window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(animId);
-      interactables.forEach((el) => {
-        el.removeEventListener("mouseenter", addHover);
-        el.removeEventListener("mouseleave", removeHover);
-      });
+      document.removeEventListener("mouseover", onOver);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
     };
-  }, []);
+  }, [x, y]);
+
+  if (!enabled) return null;
+
+  const ringScale = (mode === "view" ? 2.1 : mode === "hover" ? 1.6 : 1) * (pressed ? 0.85 : 1);
 
   return (
     <>
-      <div ref={dotRef}  className="cursor-dot"  />
-      <div ref={ringRef} className="cursor-ring" />
+      <motion.div
+        className="cursor-dot"
+        style={{ x, y }}
+        animate={{ opacity: visible ? 1 : 0, scale: mode === "default" ? 1 : 0 }}
+        transition={{ duration: 0.25 }}
+      />
+      <motion.div className="cursor-ring" style={{ x: ringX, y: ringY }}>
+        <motion.div
+          className="cursor-ring-inner"
+          animate={{
+            scale: ringScale,
+            opacity: visible ? 1 : 0,
+            backgroundColor:
+              mode === "view" ? "rgba(254,67,0,1)" : mode === "hover" ? "rgba(254,67,0,0.12)" : "rgba(254,67,0,0)",
+          }}
+          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        >
+          <motion.span
+            animate={{ opacity: mode === "view" ? 1 : 0, scale: mode === "view" ? 0.5 : 0.2 }}
+            transition={{ duration: 0.2 }}
+          >
+            View
+          </motion.span>
+        </motion.div>
+      </motion.div>
     </>
   );
 };

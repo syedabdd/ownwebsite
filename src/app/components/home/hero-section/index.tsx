@@ -2,8 +2,11 @@
 
 import { getImgPath } from "@/utils/image";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { EASE, TextReveal } from "../../ui/reveal";
+import Magnetic from "../../ui/magnetic";
+import CountUp from "../../ui/count-up";
 
 const ROLES = [
   "Full Stack Developer",
@@ -15,9 +18,9 @@ const ROLES = [
 
 const Typewriter = () => {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState("");
+  const [displayed, setDisplayed] = useState(ROLES[0]);
   const [deleting, setDeleting] = useState(false);
-  const [charIdx, setCharIdx] = useState(0);
+  const [charIdx, setCharIdx] = useState(ROLES[0].length + 1);
 
   useEffect(() => {
     const current = ROLES[roleIndex];
@@ -29,15 +32,17 @@ const Typewriter = () => {
         setCharIdx((c) => c + 1);
       }, 60);
     } else if (!deleting && charIdx > current.length) {
-      timeout = setTimeout(() => setDeleting(true), 1600);
+      timeout = setTimeout(() => setDeleting(true), 1800);
     } else if (deleting && charIdx > 0) {
       timeout = setTimeout(() => {
         setCharIdx((c) => c - 1);
         setDisplayed(current.slice(0, charIdx - 1));
-      }, 35);
+      }, 32);
     } else {
-      setDeleting(false);
-      setRoleIndex((r) => (r + 1) % ROLES.length);
+      timeout = setTimeout(() => {
+        setDeleting(false);
+        setRoleIndex((r) => (r + 1) % ROLES.length);
+      }, 0);
     }
 
     return () => clearTimeout(timeout);
@@ -46,148 +51,106 @@ const Typewriter = () => {
   return (
     <span className="text-primary">
       {displayed}
-      <span className="typewriter-cursor" style={{ height: "0.85em" }} />
+      <span className="typewriter-cursor" />
     </span>
   );
 };
 
-/* Floating particle */
-const Particle = ({
-  x, y, size, delay, dur,
-}: { x: number; y: number; size: number; delay: number; dur: number }) => (
-  <motion.div
-    className="absolute rounded-full bg-primary/30 pointer-events-none"
-    style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
-    animate={{
-      y: [0, -40, -80],
-      x: [0, 10, -5],
-      opacity: [0.6, 1, 0],
-      scale: [1, 1.3, 0.7],
-    }}
-    transition={{
-      duration: dur,
-      delay,
-      repeat: Infinity,
-      ease: "easeOut",
-    }}
-  />
-);
+const STATS = [
+  { value: 1, suffix: "+", label: "Years experience" },
+  { value: 10, suffix: "+", label: "Projects shipped" },
+  { value: 5, suffix: "+", label: "Core technologies" },
+];
 
-type ParticleData = { id: number; x: number; y: number; size: number; delay: number; dur: number };
-
-const generateParticles = (): ParticleData[] =>
-  Array.from({ length: 18 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: 30 + Math.random() * 60,
-    size: 4 + Math.random() * 8,
-    delay: Math.random() * 4,
-    dur: 3 + Math.random() * 3,
-  }));
-
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
-};
-const childVariants = {
-  hidden:  { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.23, 1, 0.32, 1] as const } },
-};
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 28 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 1, delay, ease: EASE },
+});
 
 const HeroSection = () => {
-  const [particles, setParticles] = useState<ParticleData[]>([]);
-
-  useEffect(() => {
-    setParticles(generateParticles());
-  }, []);
   const sectionRef = useRef<HTMLElement>(null);
+
+  // Scroll parallax: photo drifts down, text fades slightly as the hero leaves
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+  const photoY = useTransform(smooth, [0, 1], [0, 90]);
+  const textY = useTransform(smooth, [0, 1], [0, -40]);
+  const bgY = useTransform(smooth, [0, 1], [0, 140]);
+
+  // Pointer tilt on the photo card
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [6, -6]), { stiffness: 120, damping: 18 });
+  const chipX = useSpring(useTransform(px, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 18 });
+  const chipY = useSpring(useTransform(py, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 18 });
+  const chipXInverse = useTransform(chipX, (v) => -v);
+  const chipYInverse = useTransform(chipY, (v) => -v);
+
+  const onPointerMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - rect.left) / rect.width - 0.5);
+    py.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+  const onPointerLeave = () => {
+    px.set(0);
+    py.set(0);
+  };
 
   return (
     <section
       ref={sectionRef}
-      className="relative hero-section overflow-hidden pt-35 md:pt-40 pb-12 lg:pb-30 xl:pt-52"
+      onMouseMove={onPointerMove}
+      onMouseLeave={onPointerLeave}
+      className="relative hero-section overflow-hidden pt-32 md:pt-40 xl:pt-44 pb-14 lg:pb-24"
     >
-      {/* ── Animated background orbs ── */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        style={{ opacity }}
-      >
-        <motion.div
-          className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(254,67,0,0.12) 0%, transparent 70%)",
-          }}
-          animate={{ scale: [1, 1.15, 1], rotate: [0, 10, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+      {/* ── Background: dotted grid + two slow colour blobs ── */}
+      <motion.div className="no-print absolute inset-0 pointer-events-none" style={{ y: bgY }} aria-hidden>
+        <div className="absolute inset-0 grid-backdrop" />
+        <div
+          className="absolute -top-40 -right-32 w-[560px] h-[560px] rounded-full animate-blob blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(254,67,0,0.22) 0%, transparent 65%)" }}
         />
-        <motion.div
-          className="absolute top-1/2 -left-24 w-[350px] h-[350px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(254,67,0,0.08) 0%, transparent 70%)",
-          }}
-          animate={{ scale: [1, 1.2, 1], rotate: [0, -15, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        <div
+          className="absolute top-1/2 -left-40 w-[420px] h-[420px] rounded-full animate-blob blur-3xl [animation-delay:-6s]"
+          style={{ background: "radial-gradient(circle, rgba(255,160,90,0.2) 0%, transparent 65%)" }}
         />
       </motion.div>
 
-      {/* ── Floating particles ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {particles.map((p) => (
-          <Particle key={p.id} {...p} />
-        ))}
-      </div>
-
       <div className="container relative z-10">
-        <div className="lg:flex grid grid-cols-1 sm:grid-cols-2 gap-7 md:gap-4 items-center">
-          {/* ── Text content ── */}
-          <motion.div
-            className="flex flex-col gap-4 md:gap-7 max-w-2xl"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div variants={childVariants}>
-              <div className="flex items-center gap-6 flex-wrap">
-                <motion.h1
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  I&apos;m{" "}
-                  <motion.span
-                    className="gradient-text"
-                    animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
-                    transition={{ duration: 4, repeat: Infinity }}
-                  >
-                    Syed Abdullah
-                  </motion.span>
-                </motion.h1>
-                <motion.div
-                  className="wave"
-                  whileHover={{ scale: 1.3, rotate: 20 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 8 }}
-                >
-                  <Image
-                    src={getImgPath("/images/home/banner/wave-icon.svg")}
-                    alt="wave-icon"
-                    width={62}
-                    height={62}
-                  />
-                </motion.div>
-              </div>
-
-              {/* Typewriter role */}
-              <motion.h2 variants={childVariants} className="mt-3">
-                <Typewriter />
-              </motion.h2>
+        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-10 xl:gap-16 items-center">
+          {/* ── Text ── */}
+          <motion.div className="flex flex-col items-start gap-6 md:gap-7" style={{ y: textY }}>
+            <motion.div
+              {...fadeUp(0.1)}
+              className="inline-flex items-center gap-2.5 rounded-full border border-black/10 bg-white/70 backdrop-blur px-4 py-2 text-sm font-medium shadow-sm"
+            >
+              <span className="relative flex w-2.5 h-2.5 text-green-500 pulse-dot">
+                <span className="relative w-2.5 h-2.5 rounded-full bg-green-500" />
+              </span>
+              Available for new projects
             </motion.div>
 
-            <motion.p
-              variants={childVariants}
-              className="text-secondary font-normal max-w-md xl:max-w-xl"
-            >
+            <div>
+              <motion.p {...fadeUp(0.2)} className="flex items-center gap-2 text-lg md:text-2xl text-ink font-medium mb-2">
+                Hello, I&apos;m
+                <span className="wave">
+                  <Image src={getImgPath("/images/home/banner/wave-icon.svg")} alt="" width={30} height={30} />
+                </span>
+              </motion.p>
+              <h1>
+                <TextReveal text="Syed Abdullah" immediate delay={0.25} className="gradient-text" />
+              </h1>
+              <motion.p
+                {...fadeUp(0.5)}
+                className="mt-3 md:mt-4 text-2xl md:text-4xl font-semibold tracking-tight min-h-[1.3em]"
+              >
+                <Typewriter />
+              </motion.p>
+            </div>
+
+            <motion.p {...fadeUp(0.6)} className="text-secondary text-base md:text-lg leading-relaxed max-w-xl">
               Results-driven Full Stack Developer with hands-on experience in building
               scalable and high-performance web applications using the MERN stack.
               Specialized in crafting modern, responsive, and user-friendly interfaces with
@@ -195,122 +158,107 @@ const HeroSection = () => {
             </motion.p>
 
             {/* CTA buttons */}
-            <motion.div variants={childVariants} className="flex items-center gap-4 flex-wrap">
-              <motion.a
-                href="#contact"
-                whileHover={{ scale: 1.06, y: -3 }}
-                whileTap={{ scale: 0.97 }}
-                className="relative overflow-hidden cursor-pointer py-3 md:py-4 px-6 md:px-8 bg-primary text-white rounded-full font-medium text-lg shadow-lg shadow-primary/30 group"
-              >
-                <motion.span
-                  className="absolute inset-0 bg-white/20"
-                  initial={{ x: "-100%" }}
-                  whileHover={{ x: "100%" }}
-                  transition={{ duration: 0.5 }}
-                />
-                <span className="relative z-10">Hire Me 🚀</span>
-              </motion.a>
-              <motion.a
-                href="#work"
-                whileHover={{ scale: 1.06, y: -3 }}
-                whileTap={{ scale: 0.97 }}
-                className="cursor-pointer py-3 md:py-4 px-6 md:px-8 border border-primary text-primary rounded-full font-medium text-lg hover:bg-primary/5 transition-colors"
-              >
-                View My Work ↓
-              </motion.a>
+            <motion.div {...fadeUp(0.7)} className="no-print flex items-center gap-3 md:gap-4 flex-wrap">
+              <Magnetic>
+                <a href="#contact" className="btn btn-primary py-4 md:py-5 px-7 md:px-9 text-base md:text-lg">
+                  Hire Me
+                  <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M7 17L17 7M9 7h8v8" />
+                  </svg>
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href="#work" className="btn btn-outline bg-white/60 py-4 md:py-5 px-7 md:px-9 text-base md:text-lg">
+                  View My Work
+                  <svg className="btn-icon btn-icon-down" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M12 5v14m0 0l-6-6m6 6l6-6" />
+                  </svg>
+                </a>
+              </Magnetic>
             </motion.div>
 
-            {/* Animated stats row */}
-            <motion.div variants={childVariants} className="flex items-center gap-8 mt-2">
-              {[
-                { val: "1+", label: "Yrs Exp" },
-                { val: "10+", label: "Projects" },
-                { val: "5+", label: "Tech Stack" },
-              ].map((s, i) => (
-                <motion.div
-                  key={i}
-                  className="flex flex-col items-center"
-                  whileHover={{ scale: 1.15, color: "#FE4300" }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <span className="text-2xl font-bold text-primary">{s.val}</span>
-                  <span className="text-xs text-secondary">{s.label}</span>
-                </motion.div>
+            {/* Stats */}
+            <motion.div
+              {...fadeUp(0.85)}
+              className="flex items-stretch gap-6 md:gap-10 mt-2 pt-6 border-t border-black/10 w-full max-w-xl"
+            >
+              {STATS.map((s) => (
+                <div key={s.label} className="flex flex-col gap-1">
+                  <span className="text-3xl md:text-4xl font-semibold text-ink">
+                    <CountUp value={s.value} suffix={s.suffix} />
+                  </span>
+                  <span className="text-xs md:text-sm text-secondary">{s.label}</span>
+                </div>
               ))}
             </motion.div>
           </motion.div>
 
-          {/* ── Mobile image ── */}
+          {/* ── Photo card ── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.9, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-            whileHover={{ scale: 1.03, rotate: 1 }}
-            className="block lg:hidden float-anim"
+            className="relative mx-auto w-full max-w-md lg:max-w-none [perspective:1200px]"
+            style={{ y: photoY }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.3, delay: 0.3, ease: EASE }}
           >
-            <Image
-              src={getImgPath("/images/image.png")}
-              alt="banner-img"
-              width={685}
-              height={650}
+            {/* Offset colour block behind the photo */}
+            <motion.div
+              className="no-print absolute inset-0 rounded-[2.5rem] bg-primary"
+              initial={{ rotate: 0 }}
+              animate={{ rotate: 6 }}
+              transition={{ duration: 1.4, delay: 0.7, ease: EASE }}
+              aria-hidden
             />
+            <motion.div
+              className="relative rounded-[2.5rem] overflow-hidden bg-softGray shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
+              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+            >
+              <Image
+                src={getImgPath("/images/image.png")}
+                alt="Syed Abdullah at his desk"
+                width={1179}
+                height={1218}
+                priority
+                sizes="(min-width: 1024px) 40vw, 90vw"
+                className="w-full h-auto aspect-[1/1.03] object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
+            </motion.div>
+
+            {/* Floating chips */}
+            <motion.div
+              className="no-print absolute -left-3 sm:-left-8 bottom-10 sm:bottom-14"
+              style={{ x: chipX, y: chipY }}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.9, delay: 1.1, ease: EASE }}
+            >
+              <div className="animate-float rounded-2xl bg-white/90 backdrop-blur-md shadow-xl ring-1 ring-black/5 px-4 py-3 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center font-mono text-sm">
+                  {"</>"}
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-sm font-semibold text-ink">MERN Stack</span>
+                  <span className="block text-xs text-secondary">React · Node · MongoDB</span>
+                </span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="no-print absolute -right-2 sm:-right-5 top-8 sm:top-10"
+              style={{ x: chipXInverse, y: chipYInverse }}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.9, delay: 1.25, ease: EASE }}
+            >
+              <div className="animate-float [animation-delay:-3s] rounded-2xl bg-white/90 backdrop-blur-md shadow-xl ring-1 ring-black/5 px-4 py-3 flex items-center gap-2.5">
+                <Image src={getImgPath("/images/icon/nextjs-icon.svg")} alt="" width={28} height={28} />
+                <span className="text-sm font-semibold text-ink">Next.js</span>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>
-
-      {/* ── Desktop image with parallax ── */}
-      <motion.div
-        className="absolute right-0 top-0 hidden h-auto w-1/2 lg:block 2xl:h-171.5 2xl:w-187.5"
-        style={{ y }}
-        initial={{ opacity: 0, x: 80 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1, delay: 0.4, ease: [0.23, 1, 0.32, 1] }}
-      >
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          transition={{ duration: 0.4 }}
-          className="float-anim"
-        >
-          <Image
-            src={getImgPath("/images/image.png")}
-            alt="banner-img"
-            width={685}
-            height={650}
-            className="absolute right-0 top-0 z-1"
-          />
-        </motion.div>
-
-        {/* Orbiting dot decorations */}
-        <motion.div
-          className="absolute top-1/3 right-8 w-3 h-3 bg-primary rounded-full"
-          animate={{ y: [0, -20, 0], opacity: [1, 0.4, 1] }}
-          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-1/2 right-20 w-2 h-2 bg-primary/60 rounded-full"
-          animate={{ y: [0, 15, 0], x: [0, 8, 0], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-        />
-        <motion.div
-          className="absolute top-1/4 right-40 w-4 h-4 border-2 border-primary/40 rounded-full"
-          animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-        />
-      </motion.div>
-
-      {/* ── Scroll indicator ── */}
-      <motion.div
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-secondary text-xs no-print"
-        animate={{ y: [0, 8, 0], opacity: [0.6, 1, 0.6] }}
-        transition={{ duration: 1.8, repeat: Infinity }}
-      >
-        <span>scroll</span>
-        <motion.div
-          className="w-px h-10 bg-gradient-to-b from-primary to-transparent"
-          animate={{ scaleY: [1, 0.5, 1] }}
-          transition={{ duration: 1.8, repeat: Infinity }}
-        />
-      </motion.div>
     </section>
   );
 };
