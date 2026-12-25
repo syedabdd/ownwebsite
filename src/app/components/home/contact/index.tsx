@@ -11,7 +11,7 @@ import Magnetic from "../../ui/magnetic";
 const { socialLinks, contactInfo } = pageData.contactLinks;
 
 const Contact = () => {
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(false); 
   const [copied, setCopied] = useState(false);
 
   const copyEmail = async () => {
