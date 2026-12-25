@@ -1,13 +1,16 @@
-/** @type {import('next').NextConfig} */
+import type { NextConfig } from "next";
 
-const basePath = process.env.NODE_ENV === "production" ? "/Resume-Nextjs" : "";
+// Vercel serves the site from the domain root, so no basePath there.
+// The GitHub Pages workflow sets GITHUB_PAGES=true: Pages serves the site
+// from /<repo-name>/ and needs a static export in ./out.
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+const basePath = isGitHubPages ? "/ownwebsite" : "";
 
-const nextConfig = {
-  // ❌ REMOVE this if using Vercel
-  // output: "export",
+const nextConfig: NextConfig = {
+  ...(isGitHubPages ? { output: "export" as const } : {}),
 
-  basePath: basePath,
-  assetPrefix: basePath,
+  basePath,
+  assetPrefix: basePath || undefined,
 
   images: {
     unoptimized: true,
@@ -15,13 +18,9 @@ const nextConfig = {
 
   trailingSlash: true,
 
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;
