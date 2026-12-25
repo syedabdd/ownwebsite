@@ -6,31 +6,33 @@ import { EASE, TextReveal } from "./reveal";
 type Props = {
   title: string;
   index: string;
-  dark?: boolean;
+  eyebrow: string;
+  className?: string;
 };
 
-/** Section title that rises from a mask, with a rule that draws itself underneath. */
-const SectionHeading = ({ title, index, dark = false }: Props) => (
-  <div className="relative flex items-end justify-between gap-4 pb-6 md:pb-8 mb-10 md:mb-16">
-    <h2 className={dark ? "text-white" : ""}>
+/** Numbered eyebrow whose rule draws in, above a title that rises word by word. */
+const SectionHeading = ({ title, index, eyebrow, className }: Props) => (
+  <div className={className ?? "mb-12 md:mb-20"}>
+    <motion.div
+      className="flex items-center gap-4 text-xs md:text-sm uppercase tracking-[0.28em] text-primary mb-5 md:mb-7"
+      initial={{ opacity: 0, x: -20 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.9, ease: EASE }}
+    >
+      <span className="tabular-nums">{index}</span>
+      <motion.span
+        className="h-px w-14 bg-primary origin-left"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
+      />
+      <span>{eyebrow}</span>
+    </motion.div>
+    <h2>
       <TextReveal text={title} />
     </h2>
-    <motion.span
-      className="text-base md:text-xl text-primary font-medium tabular-nums shrink-0 pb-1 md:pb-2"
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
-    >
-      ( {index} )
-    </motion.span>
-    <motion.span
-      className={`absolute bottom-0 left-0 h-px w-full origin-left ${dark ? "bg-white/25" : "bg-ink"}`}
-      initial={{ scaleX: 0 }}
-      whileInView={{ scaleX: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 1.3, ease: EASE }}
-    />
   </div>
 );
 

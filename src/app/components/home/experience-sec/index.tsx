@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import SectionHeading from "../../ui/section-heading";
-import { EASE } from "../../ui/reveal";
+import { EASE, Reveal } from "../../ui/reveal";
+import { trackGlow } from "../../ui/tilt";
 
 const experiences = [
   {
@@ -47,67 +48,67 @@ const ExperienceSec = () => {
   const lineScale = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
 
   return (
-    <section id="experience">
-      <div className="py-16 md:py-32 overflow-hidden">
-        <div className="container">
-          <SectionHeading title="Experience" index="02" />
+    <section id="experience" className="relative py-16 md:py-28 overflow-x-clip">
+      <div className="container">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.6fr] gap-10 lg:gap-16">
+          {/* Left: heading stays pinned while the timeline scrolls past */}
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <SectionHeading title="Experience" index="02" eyebrow="Career so far" className="mb-6 md:mb-8" />
+            <Reveal delay={0.2}>
+              <p className="max-w-sm text-lg">
+                From a React internship to full stack product work: {experiences.length} roles, one direction.
+              </p>
+            </Reveal>
+          </div>
 
-          <div ref={timelineRef} className="relative">
-            {/* Track + animated progress line */}
-            <div className="no-print absolute left-[7px] md:left-[248px] top-2 bottom-2 w-px bg-mistGray" aria-hidden />
+          {/* Right: timeline */}
+          <div ref={timelineRef} className="relative pl-9 md:pl-12">
+            <div className="no-print absolute left-[7px] top-3 bottom-3 w-px bg-white/10" aria-hidden />
             <motion.div
-              className="no-print absolute left-[7px] md:left-[248px] top-2 bottom-2 w-px bg-primary origin-top"
+              className="no-print absolute left-[7px] top-3 bottom-3 w-px bg-primary origin-top shadow-[0_0_18px_2px_rgba(254,67,0,0.8)]"
               style={{ scaleY: lineScale }}
               aria-hidden
             />
 
-            <div className="flex flex-col gap-4 md:gap-6">
+            <div className="flex flex-col gap-5">
               {experiences.map((exp, index) => (
                 <motion.article
                   key={exp.company}
-                  className="group relative grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-14 gap-y-2 pl-9 md:pl-0"
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  className="group relative"
+                  initial={{ opacity: 0, x: 60, filter: "blur(10px)" }}
+                  whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-                  transition={{ duration: 0.9, delay: index * 0.05, ease: EASE }}
+                  transition={{ duration: 1, delay: index * 0.05, ease: EASE }}
                 >
-                  {/* Date */}
-                  <p
-                    className={`md:text-right md:pt-7 text-sm font-medium uppercase tracking-wider transition-colors duration-300 group-hover:text-primary ${
-                      index === 0 ? "text-primary" : "text-secondary"
+                  {/* Dot on the line */}
+                  <span
+                    className={`no-print absolute -left-[36px] md:-left-[48px] top-9 w-3.5 h-3.5 rounded-full border-2 bg-bg transition-all duration-500 ease-expo group-hover:scale-150 group-hover:border-primary group-hover:bg-primary ${
+                      index === 0 ? "border-primary text-primary pulse-dot" : "border-white/40"
                     }`}
+                    aria-hidden
+                  />
+
+                  <div
+                    onMouseMove={trackGlow}
+                    className="glow-card rounded-[1.75rem] p-6 md:p-8 transition-transform duration-500 ease-expo group-hover:translate-x-2"
                   >
-                    {exp.year}
-                  </p>
-
-                  <div className="relative">
-                    {/* Dot on the line */}
-                    <span
-                      className={`no-print absolute -left-[29px] md:-left-[27.5px] -top-5 md:top-8 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 bg-white transition-all duration-500 ease-expo group-hover:scale-125 group-hover:border-primary group-hover:bg-primary ${
-                        index === 0 ? "border-primary text-primary pulse-dot" : "border-ink"
-                      }`}
-                      aria-hidden
-                    />
-
-                    {/* Card */}
-                    <div className="rounded-3xl md:p-7 md:-my-0 transition-all duration-500 ease-expo md:group-hover:bg-softGray md:group-hover:translate-x-2">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-2">
-                        <h3 className="text-xl md:text-2xl xl:text-[28px] font-semibold text-ink">{exp.title}</h3>
-                        <span
-                          className={`inline-block text-xs font-medium px-3 py-1 rounded-full ${
-                            exp.type === "Internship"
-                              ? "bg-orange-100 text-orange-600"
-                              : "bg-green-100 text-green-700"
-                          }`}
-                        >
-                          {exp.type}
-                        </span>
-                      </div>
-                      <p className="text-lg text-ink mb-3">
-                        <span className="text-primary">@</span> {exp.company}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                      <p className={`text-xs md:text-sm font-medium uppercase tracking-[0.2em] ${index === 0 ? "text-primary" : "text-secondary"}`}>
+                        {exp.year}
                       </p>
-                      <p className="leading-relaxed max-w-2xl">{exp.description}</p>
+                      <span
+                        className={`inline-block text-xs font-medium px-3 py-1 rounded-full ${
+                          exp.type === "Internship" ? "bg-orange-500/15 text-orange-300" : "bg-green-500/15 text-green-300"
+                        }`}
+                      >
+                        {exp.type}
+                      </span>
                     </div>
+                    <h3 className="text-text">{exp.title}</h3>
+                    <p className="text-lg text-text/90 mt-1.5 mb-3">
+                      <span className="text-primary">@</span> {exp.company}
+                    </p>
+                    <p className="leading-relaxed max-w-2xl">{exp.description}</p>
                   </div>
                 </motion.article>
               ))}

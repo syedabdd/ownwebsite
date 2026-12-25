@@ -3,10 +3,14 @@
 import { getImgPath } from "@/utils/image";
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { EASE, TextReveal } from "../../ui/reveal";
+import { useRef } from "react";
+import { CharReveal, EASE } from "../../ui/reveal";
 import Magnetic from "../../ui/magnetic";
 import CountUp from "../../ui/count-up";
+import HeroCanvas from "../../ui/hero-canvas";
+import ScrambleText from "../../ui/scramble-text";
+import LiveClock from "../../ui/live-clock";
+import { useSite } from "../../ui/providers";
 
 const ROLES = [
   "Full Stack Developer",
@@ -16,77 +20,33 @@ const ROLES = [
   "UI/UX Enthusiast",
 ];
 
-const Typewriter = () => {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState(ROLES[0]);
-  const [deleting, setDeleting] = useState(false);
-  const [charIdx, setCharIdx] = useState(ROLES[0].length + 1);
-
-  useEffect(() => {
-    const current = ROLES[roleIndex];
-    let timeout: ReturnType<typeof setTimeout>;
-
-    if (!deleting && charIdx <= current.length) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, charIdx));
-        setCharIdx((c) => c + 1);
-      }, 60);
-    } else if (!deleting && charIdx > current.length) {
-      timeout = setTimeout(() => setDeleting(true), 1800);
-    } else if (deleting && charIdx > 0) {
-      timeout = setTimeout(() => {
-        setCharIdx((c) => c - 1);
-        setDisplayed(current.slice(0, charIdx - 1));
-      }, 32);
-    } else {
-      timeout = setTimeout(() => {
-        setDeleting(false);
-        setRoleIndex((r) => (r + 1) % ROLES.length);
-      }, 0);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [charIdx, deleting, roleIndex]);
-
-  return (
-    <span className="text-primary">
-      {displayed}
-      <span className="typewriter-cursor" />
-    </span>
-  );
-};
-
 const STATS = [
   { value: 1, suffix: "+", label: "Years experience" },
   { value: 10, suffix: "+", label: "Projects shipped" },
   { value: 5, suffix: "+", label: "Core technologies" },
 ];
 
-const fadeUp = (delay: number) => ({
-  initial: { opacity: 0, y: 28 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 1, delay, ease: EASE },
-});
-
 const HeroSection = () => {
+  const { ready } = useSite();
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Scroll parallax: photo drifts down, text fades slightly as the hero leaves
+  // Scroll: the name scales back and fades, the photo drifts, the wave sinks
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
-  const photoY = useTransform(smooth, [0, 1], [0, 90]);
-  const textY = useTransform(smooth, [0, 1], [0, -40]);
-  const bgY = useTransform(smooth, [0, 1], [0, 140]);
+  const nameScale = useTransform(smooth, [0, 1], [1, 0.82]);
+  const nameY = useTransform(smooth, [0, 1], [0, -90]);
+  const nameOpacity = useTransform(smooth, [0, 0.8], [1, 0]);
+  const photoY = useTransform(smooth, [0, 1], [0, 160]);
+  const photoRotate = useTransform(smooth, [0, 1], [5, 14]);
+  const canvasY = useTransform(smooth, [0, 1], [0, 180]);
 
   // Pointer tilt on the photo card
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [6, -6]), { stiffness: 120, damping: 18 });
-  const chipX = useSpring(useTransform(px, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 18 });
-  const chipY = useSpring(useTransform(py, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 18 });
-  const chipXInverse = useTransform(chipX, (v) => -v);
-  const chipYInverse = useTransform(chipY, (v) => -v);
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-12, 12]), { stiffness: 110, damping: 16 });
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [10, -10]), { stiffness: 110, damping: 16 });
+  const driftX = useSpring(useTransform(px, [-0.5, 0.5], [-24, 24]), { stiffness: 90, damping: 18 });
+  const driftY = useSpring(useTransform(py, [-0.5, 0.5], [-18, 18]), { stiffness: 90, damping: 18 });
 
   const onPointerMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -98,164 +58,142 @@ const HeroSection = () => {
     py.set(0);
   };
 
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 30, filter: "blur(10px)" },
+    animate: ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 30, filter: "blur(10px)" },
+    transition: { duration: 1.1, delay, ease: EASE },
+  });
+
   return (
     <section
       ref={sectionRef}
       onMouseMove={onPointerMove}
       onMouseLeave={onPointerLeave}
-      className="relative hero-section overflow-hidden pt-32 md:pt-40 xl:pt-44 pb-14 lg:pb-24"
+      className="relative hero-section min-h-[100svh] flex flex-col justify-end overflow-hidden pt-28 pb-8 md:pb-10"
     >
-      {/* ── Background: dotted grid + two slow colour blobs ── */}
-      <motion.div className="no-print absolute inset-0 pointer-events-none" style={{ y: bgY }} aria-hidden>
-        <div className="absolute inset-0 grid-backdrop" />
+      {/* ── Background: aurora blobs + interactive dot wave ── */}
+      <div className="no-print absolute inset-0 pointer-events-none" aria-hidden>
         <div
-          className="absolute -top-40 -right-32 w-[560px] h-[560px] rounded-full animate-blob blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(254,67,0,0.22) 0%, transparent 65%)" }}
+          className="absolute -top-48 right-[-10%] w-[720px] h-[720px] rounded-full animate-blob blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(254,67,0,0.34) 0%, transparent 62%)" }}
         />
         <div
-          className="absolute top-1/2 -left-40 w-[420px] h-[420px] rounded-full animate-blob blur-3xl [animation-delay:-6s]"
-          style={{ background: "radial-gradient(circle, rgba(255,160,90,0.2) 0%, transparent 65%)" }}
+          className="absolute top-[30%] -left-56 w-[560px] h-[560px] rounded-full animate-blob blur-3xl [animation-delay:-7s]"
+          style={{ background: "radial-gradient(circle, rgba(255,140,66,0.16) 0%, transparent 62%)" }}
         />
-      </motion.div>
+        <motion.div className="absolute inset-0" style={{ y: canvasY }}>
+          <HeroCanvas />
+        </motion.div>
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
+      </div>
 
       <div className="container relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-10 xl:gap-16 items-center">
-          {/* ── Text ── */}
-          <motion.div className="flex flex-col items-start gap-6 md:gap-7" style={{ y: textY }}>
-            <motion.div
-              {...fadeUp(0.1)}
-              className="inline-flex items-center gap-2.5 rounded-full border border-black/10 bg-white/70 backdrop-blur px-4 py-2 text-sm font-medium shadow-sm"
-            >
-              <span className="relative flex w-2.5 h-2.5 text-green-500 pulse-dot">
-                <span className="relative w-2.5 h-2.5 rounded-full bg-green-500" />
-              </span>
-              Available for new projects
-            </motion.div>
+        {/* Top meta row */}
+        <motion.div {...fade(0.1)} className="flex flex-wrap items-center justify-between gap-3 mb-6 md:mb-8">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 backdrop-blur px-4 py-2 text-sm font-medium">
+            <span className="relative flex w-2.5 h-2.5 text-green-400 pulse-dot">
+              <span className="relative w-2.5 h-2.5 rounded-full bg-green-400" />
+            </span>
+            Available for new projects
+          </div>
+          <p className="no-print text-sm text-secondary uppercase tracking-[0.2em]">
+            India · <LiveClock className="text-text" /> IST
+          </p>
+        </motion.div>
 
-            <div>
-              <motion.p {...fadeUp(0.2)} className="flex items-center gap-2 text-lg md:text-2xl text-ink font-medium mb-2">
-                Hello, I&apos;m
-                <span className="wave">
-                  <Image src={getImgPath("/images/home/banner/wave-icon.svg")} alt="" width={30} height={30} />
-                </span>
-              </motion.p>
-              <h1>
-                <TextReveal text="Syed Abdullah" immediate delay={0.25} className="gradient-text" />
-              </h1>
-              <motion.p
-                {...fadeUp(0.5)}
-                className="mt-3 md:mt-4 text-2xl md:text-4xl font-semibold tracking-tight min-h-[1.3em]"
+        {/* Giant name + photo */}
+        <div className="relative">
+          <motion.h1
+            className="relative z-30 uppercase leading-[0.84] tracking-[-0.045em] text-[clamp(3.4rem,13.5vw,10.5rem)] origin-left"
+            style={{ scale: nameScale, y: nameY, opacity: nameOpacity }}
+          >
+            <span className="block">
+              <CharReveal text="Syed" active={ready} delay={0.1} />
+            </span>
+            <span className="block text-primary">
+              <CharReveal text="Abdullah" active={ready} delay={0.3} />
+            </span>
+          </motion.h1>
+
+          {/* Photo: floats over the end of the name on desktop, sits below on mobile */}
+          <motion.div
+            className="relative mt-8 mx-auto w-[78%] max-w-sm lg:mt-0 lg:mx-0 lg:absolute lg:right-0 lg:bottom-[6%] lg:w-[27%] lg:max-w-[330px] z-20 [perspective:1200px]"
+            style={{ y: photoY, x: driftX }}
+            initial={{ opacity: 0, scale: 0.6, rotate: -14 }}
+            animate={ready ? { opacity: 1, scale: 1, rotate: 0 } : { opacity: 0, scale: 0.6, rotate: -14 }}
+            transition={{ duration: 1.4, delay: 0.55, ease: EASE }}
+          >
+            <motion.div style={{ rotate: photoRotate, y: driftY }}>
+              <motion.div
+                className="spin-border relative rounded-[2rem] shadow-[0_50px_100px_-30px_rgba(254,67,0,0.55)]"
+                style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
               >
-                <Typewriter />
-              </motion.p>
-            </div>
-
-            <motion.p {...fadeUp(0.6)} className="text-secondary text-base md:text-lg leading-relaxed max-w-xl">
-              Results-driven Full Stack Developer with hands-on experience in building
-              scalable and high-performance web applications using the MERN stack.
-              Specialized in crafting modern, responsive, and user-friendly interfaces with
-              React.js, Next.js, and Tailwind CSS.
-            </motion.p>
-
-            {/* CTA buttons */}
-            <motion.div {...fadeUp(0.7)} className="no-print flex items-center gap-3 md:gap-4 flex-wrap">
-              <Magnetic>
-                <a href="#contact" className="btn btn-primary py-4 md:py-5 px-7 md:px-9 text-base md:text-lg">
-                  Hire Me
-                  <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M7 17L17 7M9 7h8v8" />
-                  </svg>
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href="#work" className="btn btn-outline bg-white/60 py-4 md:py-5 px-7 md:px-9 text-base md:text-lg">
-                  View My Work
-                  <svg className="btn-icon btn-icon-down" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 5v14m0 0l-6-6m6 6l6-6" />
-                  </svg>
-                </a>
-              </Magnetic>
-            </motion.div>
-
-            {/* Stats */}
-            <motion.div
-              {...fadeUp(0.85)}
-              className="flex items-stretch gap-6 md:gap-10 mt-2 pt-6 border-t border-black/10 w-full max-w-xl"
-            >
-              {STATS.map((s) => (
-                <div key={s.label} className="flex flex-col gap-1">
-                  <span className="text-3xl md:text-4xl font-semibold text-ink">
-                    <CountUp value={s.value} suffix={s.suffix} />
-                  </span>
-                  <span className="text-xs md:text-sm text-secondary">{s.label}</span>
+                <div className="relative rounded-[2rem] overflow-hidden bg-surface">
+                  <Image
+                    src={getImgPath("/images/image.png")}
+                    alt="Syed Abdullah at his desk"
+                    width={1179}
+                    height={1218}
+                    priority
+                    sizes="(min-width: 1024px) 27vw, 78vw"
+                    className="w-full h-auto aspect-[4/5] object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                  <div className="no-print absolute left-4 right-4 bottom-4 flex items-center justify-between text-xs uppercase tracking-widest text-white/90">
+                    <span>Full Stack Dev</span>
+                    <span className="text-primary">● MERN</span>
+                  </div>
                 </div>
-              ))}
+              </motion.div>
             </motion.div>
           </motion.div>
+        </div>
 
-          {/* ── Photo card ── */}
-          <motion.div
-            className="relative mx-auto w-full max-w-md lg:max-w-none [perspective:1200px]"
-            style={{ y: photoY }}
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.3, delay: 0.3, ease: EASE }}
-          >
-            {/* Offset colour block behind the photo */}
-            <motion.div
-              className="no-print absolute inset-0 rounded-[2.5rem] bg-primary"
-              initial={{ rotate: 0 }}
-              animate={{ rotate: 6 }}
-              transition={{ duration: 1.4, delay: 0.7, ease: EASE }}
-              aria-hidden
-            />
-            <motion.div
-              className="relative rounded-[2.5rem] overflow-hidden bg-softGray shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
-              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            >
-              <Image
-                src={getImgPath("/images/image.png")}
-                alt="Syed Abdullah at his desk"
-                width={1179}
-                height={1218}
-                priority
-                sizes="(min-width: 1024px) 40vw, 90vw"
-                className="w-full h-auto aspect-[1/1.03] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
-            </motion.div>
+        {/* Bottom row: role + stats, intro, actions */}
+        <div className="mt-8 md:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end border-t border-white/10 pt-7">
+          <motion.div {...fade(0.9)} className="lg:col-span-4">
+            <p className="text-xs uppercase tracking-[0.28em] text-secondary mb-2">Currently building as</p>
+            <p className="font-mono text-xl md:text-2xl text-text min-h-[1.6em] whitespace-nowrap">
+              <span className="text-primary">&gt; </span>
+              <ScrambleText phrases={ROLES} />
+              <span className="caret no-print" />
+            </p>
+            <div className="mt-6 flex items-stretch gap-7 md:gap-9">
+              {STATS.map((s) => (
+                <div key={s.label} className="flex flex-col gap-1">
+                  <span className="text-3xl md:text-4xl font-semibold text-text">
+                    {ready ? <CountUp value={s.value} suffix={s.suffix} /> : `0${s.suffix}`}
+                  </span>
+                  <span className="text-xs text-secondary">{s.label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
 
-            {/* Floating chips */}
-            <motion.div
-              className="no-print absolute -left-3 sm:-left-8 bottom-10 sm:bottom-14"
-              style={{ x: chipX, y: chipY }}
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, delay: 1.1, ease: EASE }}
-            >
-              <div className="animate-float rounded-2xl bg-white/90 backdrop-blur-md shadow-xl ring-1 ring-black/5 px-4 py-3 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center font-mono text-sm">
-                  {"</>"}
-                </span>
-                <span className="leading-tight">
-                  <span className="block text-sm font-semibold text-ink">MERN Stack</span>
-                  <span className="block text-xs text-secondary">React · Node · MongoDB</span>
-                </span>
-              </div>
-            </motion.div>
+          <motion.p {...fade(1)} className="lg:col-span-5 text-base md:text-lg leading-relaxed">
+            Results-driven Full Stack Developer with hands-on experience in building
+            scalable and high-performance web applications using the MERN stack.
+            Specialized in crafting modern, responsive, and user-friendly interfaces with
+            React.js, Next.js, and Tailwind CSS.
+          </motion.p>
 
-            <motion.div
-              className="no-print absolute -right-2 sm:-right-5 top-8 sm:top-10"
-              style={{ x: chipXInverse, y: chipYInverse }}
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, delay: 1.25, ease: EASE }}
-            >
-              <div className="animate-float [animation-delay:-3s] rounded-2xl bg-white/90 backdrop-blur-md shadow-xl ring-1 ring-black/5 px-4 py-3 flex items-center gap-2.5">
-                <Image src={getImgPath("/images/icon/nextjs-icon.svg")} alt="" width={28} height={28} />
-                <span className="text-sm font-semibold text-ink">Next.js</span>
-              </div>
-            </motion.div>
+          <motion.div {...fade(1.1)} className="no-print lg:col-span-3 flex lg:flex-col items-center lg:items-end gap-3 flex-wrap">
+            <Magnetic>
+              <a href="#contact" className="btn btn-primary py-4 px-7 md:px-9 text-base md:text-lg">
+                Hire Me
+                <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a href="#work" className="btn btn-outline py-4 px-7 md:px-9 text-base md:text-lg">
+                View My Work
+                <svg className="btn-icon btn-icon-down" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 5v14m0 0l-6-6m6 6l6-6" />
+                </svg>
+              </a>
+            </Magnetic>
           </motion.div>
         </div>
       </div>

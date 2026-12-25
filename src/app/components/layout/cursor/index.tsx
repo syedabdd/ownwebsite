@@ -15,9 +15,11 @@ const CustomCursor = () => {
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  // The ring trails the dot on a spring, moved with transforms only (no layout work)
+  // The ring trails the dot on a spring; the glow trails more slowly still
   const ringX = useSpring(x, { stiffness: 260, damping: 26, mass: 0.5 });
   const ringY = useSpring(y, { stiffness: 260, damping: 26, mass: 0.5 });
+  const glowX = useSpring(x, { stiffness: 60, damping: 20, mass: 0.8 });
+  const glowY = useSpring(y, { stiffness: 60, damping: 20, mass: 0.8 });
 
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -62,10 +64,16 @@ const CustomCursor = () => {
 
   if (!enabled) return null;
 
-  const ringScale = (mode === "view" ? 2.1 : mode === "hover" ? 1.6 : 1) * (pressed ? 0.85 : 1);
+  const ringScale = (mode === "view" ? 2.3 : mode === "hover" ? 1.6 : 1) * (pressed ? 0.85 : 1);
 
   return (
     <>
+      <motion.div
+        className="cursor-glow"
+        style={{ x: glowX, y: glowY }}
+        animate={{ opacity: visible ? 1 : 0 }}
+        transition={{ duration: 0.6 }}
+      />
       <motion.div
         className="cursor-dot"
         style={{ x, y }}
@@ -79,12 +87,12 @@ const CustomCursor = () => {
             scale: ringScale,
             opacity: visible ? 1 : 0,
             backgroundColor:
-              mode === "view" ? "rgba(254,67,0,1)" : mode === "hover" ? "rgba(254,67,0,0.12)" : "rgba(254,67,0,0)",
+              mode === "view" ? "rgba(254,67,0,1)" : mode === "hover" ? "rgba(254,67,0,0.18)" : "rgba(254,67,0,0)",
           }}
           transition={{ type: "spring", stiffness: 300, damping: 24 }}
         >
           <motion.span
-            animate={{ opacity: mode === "view" ? 1 : 0, scale: mode === "view" ? 0.5 : 0.2 }}
+            animate={{ opacity: mode === "view" ? 1 : 0, scale: mode === "view" ? 0.48 : 0.2 }}
             transition={{ duration: 0.2 }}
           >
             View

@@ -6,6 +6,8 @@ import Footer from "./components/layout/footer";
 import CustomCursor from "./components/layout/cursor";
 import Providers from "./components/ui/providers";
 import ScrollProgress from "./components/ui/scroll-progress";
+import Preloader from "./components/ui/preloader";
+import CommandPalette from "./components/ui/command-palette";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-geist-sans",
@@ -26,9 +28,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body id="top" className={bricolageGrotesque.className}>
+        {/* Without JavaScript the intro screen would never lift */}
+        <noscript>
+          <style>{`.preloader{display:none!important}`}</style>
+        </noscript>
         <Providers>
+          <Preloader />
+          <div className="grain no-print" aria-hidden />
           <ScrollProgress />
           <CustomCursor />
+          <CommandPalette />
           <Header />
           {children}
           <Footer />

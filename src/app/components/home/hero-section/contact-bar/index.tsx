@@ -11,7 +11,7 @@ const { contactItems, socialItems } = pageData.contactBar;
 const ContactBar = () => {
   return (
     <section>
-      <div className="border-t border-black/10 relative overflow-hidden">
+      <div className="border-y border-white/10 relative">
         <div className="container">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6 md:py-7">
             {/* Contact Items */}
@@ -31,9 +31,9 @@ const ContactBar = () => {
                     alt={value.type}
                     width={24}
                     height={24}
-                    className="min-w-[24px] min-h-[24px] transition-transform duration-500 ease-expo group-hover:-rotate-12 group-hover:scale-110"
+                    className="min-w-[24px] min-h-[24px] invert print:invert-0 transition-transform duration-500 ease-expo group-hover:-rotate-12 group-hover:scale-110"
                   />
-                  <span className="link-underline text-sm md:text-base xl:text-xl text-ink group-hover:text-primary transition-colors duration-300">
+                  <span className="link-underline text-sm md:text-base xl:text-xl text-text group-hover:text-primary transition-colors duration-300">
                     {value.label}
                   </span>
                 </motion.a>
@@ -49,7 +49,7 @@ const ContactBar = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={value.platform}
-                  className="w-11 h-11 rounded-full border border-black/10 flex items-center justify-center transition-all duration-500 ease-expo hover:-translate-y-1 hover:border-primary hover:shadow-[0_10px_24px_-10px_rgba(254,67,0,0.6)]"
+                  className="w-11 h-11 rounded-full bg-white flex items-center justify-center transition-all duration-500 ease-expo hover:-translate-y-1 hover:shadow-[0_10px_30px_-6px_rgba(254,67,0,0.9)]"
                   initial={{ opacity: 0, scale: 0.6 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
