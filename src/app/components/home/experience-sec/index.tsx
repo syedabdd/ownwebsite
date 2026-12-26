@@ -10,13 +10,13 @@ const experiences = [
   {
     year: "Jun 2026 – Present",
     title: "Software Developer",
-    company: "Disha Online Classes",
+    company: "Disha GrowGenix",
     type: "Fulltime",
     description:
       "Developing and maintaining scalable web applications and enhancing platform performance.",
   },
   {
-    year: "Jul 2025 – May 2026",
+    year: "Sep 2025 – May 2026",
     title: "Software Developer (Full Stack – MERN)",
     company: "Efficients Tech",
     type: "Fulltime",

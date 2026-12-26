@@ -64,7 +64,7 @@ const AboutMe = () => {
               </div>
               <div>
                 <p className="text-xl md:text-2xl font-semibold text-text leading-tight">Software Developer</p>
-                <p className="mt-1 text-primary">@ Disha Online Classes</p>
+                <p className="mt-1 text-primary">@ Disha GrowGenix</p>
               </div>
             </div>
           </Reveal>
