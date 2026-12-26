@@ -15,11 +15,9 @@ const CustomCursor = () => {
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  // The ring trails the dot on a spring; the glow trails more slowly still
+  // The ring trails the dot on a spring
   const ringX = useSpring(x, { stiffness: 260, damping: 26, mass: 0.5 });
   const ringY = useSpring(y, { stiffness: 260, damping: 26, mass: 0.5 });
-  const glowX = useSpring(x, { stiffness: 60, damping: 20, mass: 0.8 });
-  const glowY = useSpring(y, { stiffness: 60, damping: 20, mass: 0.8 });
 
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -68,12 +66,6 @@ const CustomCursor = () => {
 
   return (
     <>
-      <motion.div
-        className="cursor-glow"
-        style={{ x: glowX, y: glowY }}
-        animate={{ opacity: visible ? 1 : 0 }}
-        transition={{ duration: 0.6 }}
-      />
       <motion.div
         className="cursor-dot"
         style={{ x, y }}

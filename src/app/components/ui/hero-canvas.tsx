@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Hero backdrop: a 3D field of dots rolling like a wave toward the viewer.
- * Dots lift and brighten near the pointer. Pauses when off-screen.
+ * Hero backdrop: a quiet field of pale dots rolling like a wave along the bottom.
+ * Dots lift and turn orange under the pointer. Pauses when off-screen.
  */
 const HeroCanvas = () => {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -64,12 +64,14 @@ const HeroCanvas = () => {
           }
 
           const crest = (wave + 96) / 192; // 0..1
-          const alpha = Math.min(1, scale * (0.35 + crest * 0.75) + lift * 0.6);
-          const size = Math.max(0.6, scale * 2.6 + lift * 2.2);
-          // Orange in the troughs, warming to near-white on the crests and under the pointer
-          const g = Math.round(67 + (crest * 0.55 + lift * 0.6) * 150);
-          const b = Math.round((crest * 0.35 + lift * 0.6) * 170);
-          ctx.fillStyle = `rgba(254, ${Math.min(g, 235)}, ${Math.min(b, 200)}, ${alpha})`;
+          const size = Math.max(0.5, scale * 2 + lift * 1.6);
+          if (lift > 0.02) {
+            // Only the dots under the pointer pick up the accent colour
+            ctx.fillStyle = `rgba(254, 67, 0, ${Math.min(1, 0.35 + lift)})`;
+          } else {
+            const alpha = Math.min(0.5, scale * (0.12 + crest * 0.42));
+            ctx.fillStyle = `rgba(245, 243, 239, ${alpha})`;
+          }
           ctx.beginPath();
           ctx.arc(sx, sy, size, 0, Math.PI * 2);
           ctx.fill();
@@ -126,7 +128,7 @@ const HeroCanvas = () => {
     <canvas
       ref={ref}
       aria-hidden
-      className="absolute inset-0 w-full h-full [mask-image:linear-gradient(to_bottom,transparent_22%,#000_60%,#000_88%,transparent)]"
+      className="absolute inset-0 w-full h-full [mask-image:linear-gradient(to_bottom,transparent_45%,#000_80%,#000_90%,transparent)]"
     />
   );
 };

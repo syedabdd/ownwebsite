@@ -115,7 +115,7 @@ const LatestWork = () => {
               transition={{ duration: 1, delay: horizontal ? 0 : (index % 2) * 0.12, ease: EASE }}
             >
               {/* Image */}
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-surface transition-all duration-700 ease-expo group-hover:border-primary/60 group-hover:shadow-[0_40px_90px_-30px_rgba(254,67,0,0.6)]">
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-surface transition-all duration-700 ease-expo group-hover:border-primary/60">
                 <Image
                   src={getImgPath(value.image)}
                   alt={value.title}

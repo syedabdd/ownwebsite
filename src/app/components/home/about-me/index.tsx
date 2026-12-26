@@ -88,7 +88,7 @@ const AboutMe = () => {
           {stats.map((item, i) => (
             <Reveal key={item.label} delay={0.08 * i} className="col-span-1">
               <div onMouseMove={trackGlow} className="glow-card h-full rounded-[2rem] p-6 md:p-7">
-                <p className="gradient-text w-fit text-5xl md:text-7xl font-semibold leading-none tracking-tight">
+                <p className="text-text w-fit text-5xl md:text-7xl font-semibold leading-none tracking-tight">
                   <CountUp value={item.value} suffix={item.suffix} />
                 </p>
                 <p className="text-sm md:text-base text-text/80 mt-4">{item.label}</p>

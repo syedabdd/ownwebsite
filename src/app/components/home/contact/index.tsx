@@ -59,12 +59,6 @@ const Contact = () => {
 
   return (
     <section className="no-print relative overflow-hidden" id="contact">
-      {/* Glow */}
-      <div
-        className="absolute -bottom-60 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full blur-3xl pointer-events-none animate-blob"
-        style={{ background: "radial-gradient(circle, rgba(254,67,0,0.3) 0%, transparent 62%)" }}
-        aria-hidden
-      />
 
       <div className="container relative z-10">
         <div className="pt-16 md:pt-28 pb-16 md:pb-24">
@@ -147,7 +141,7 @@ const Contact = () => {
             <Reveal delay={0.15}>
               <form
                 onSubmit={handleSubmit}
-                className="spin-border rounded-[2rem] bg-surface/80 backdrop-blur-sm p-6 sm:p-9 md:p-11"
+                className="rounded-[2rem] border border-line bg-surface p-6 sm:p-9 md:p-11"
               >
                 <div className="flex flex-col gap-8 sm:gap-10">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">

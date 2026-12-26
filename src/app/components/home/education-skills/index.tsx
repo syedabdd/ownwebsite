@@ -26,11 +26,6 @@ const EducationSkills = () => {
 
   return (
     <section id="education" className="relative py-16 md:py-28 overflow-x-clip">
-      <div
-        className="no-print absolute left-1/2 top-1/3 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-3xl pointer-events-none animate-blob"
-        style={{ background: "radial-gradient(circle, rgba(254,67,0,0.12) 0%, transparent 65%)" }}
-        aria-hidden
-      />
       <div className="container relative">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 md:mb-14">
           <SectionHeading title="Skills & Education" index="03" eyebrow="What I work with" className="" />
@@ -93,7 +88,7 @@ const EducationSkills = () => {
                     <div className="mt-3 flex items-center gap-3" role="img" aria-label={`${value.rating} out of 5`}>
                       <div className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full bg-gradient-to-r from-primary to-[#ffb074]"
+                          className="h-full rounded-full bg-primary"
                           initial={{ width: 0 }}
                           whileInView={{ width: `${(value.rating / 5) * 100}%` }}
                           viewport={{ once: true }}

@@ -65,7 +65,7 @@ const ExperienceSec = () => {
           <div ref={timelineRef} className="relative pl-9 md:pl-12">
             <div className="no-print absolute left-[7px] top-3 bottom-3 w-px bg-white/10" aria-hidden />
             <motion.div
-              className="no-print absolute left-[7px] top-3 bottom-3 w-px bg-primary origin-top shadow-[0_0_18px_2px_rgba(254,67,0,0.8)]"
+              className="no-print absolute left-[7px] top-3 bottom-3 w-px bg-primary origin-top"
               style={{ scaleY: lineScale }}
               aria-hidden
             />

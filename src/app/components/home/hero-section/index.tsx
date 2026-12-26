@@ -71,16 +71,8 @@ const HeroSection = () => {
       onMouseLeave={onPointerLeave}
       className="relative hero-section min-h-[100svh] flex flex-col justify-end overflow-hidden pt-28 pb-8 md:pb-10"
     >
-      {/* ── Background: aurora blobs + interactive dot wave ── */}
+      {/* ── Background: quiet dot wave along the bottom ── */}
       <div className="no-print absolute inset-0 pointer-events-none" aria-hidden>
-        <div
-          className="absolute -top-48 right-[-10%] w-[720px] h-[720px] rounded-full animate-blob blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(254,67,0,0.34) 0%, transparent 62%)" }}
-        />
-        <div
-          className="absolute top-[30%] -left-56 w-[560px] h-[560px] rounded-full animate-blob blur-3xl [animation-delay:-7s]"
-          style={{ background: "radial-gradient(circle, rgba(255,140,66,0.16) 0%, transparent 62%)" }}
-        />
         <motion.div className="absolute inset-0" style={{ y: canvasY }}>
           <HeroCanvas />
         </motion.div>
@@ -90,7 +82,7 @@ const HeroSection = () => {
       <div className="container relative z-10">
         {/* Top meta row */}
         <motion.div {...fade(0.1)} className="flex flex-wrap items-center justify-between gap-3 mb-6 md:mb-8">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 backdrop-blur px-4 py-2 text-sm font-medium">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-surface px-4 py-2 text-sm font-medium">
             <span className="relative flex w-2.5 h-2.5 text-green-400 pulse-dot">
               <span className="relative w-2.5 h-2.5 rounded-full bg-green-400" />
             </span>
@@ -125,7 +117,7 @@ const HeroSection = () => {
           >
             <motion.div style={{ rotate: photoRotate, y: driftY }}>
               <motion.div
-                className="spin-border relative rounded-[2rem] shadow-[0_50px_100px_-30px_rgba(254,67,0,0.55)]"
+                className="relative rounded-[2rem] ring-1 ring-white/15 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
                 style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
               >
                 <div className="relative rounded-[2rem] overflow-hidden bg-surface">

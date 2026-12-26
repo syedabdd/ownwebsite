@@ -116,12 +116,12 @@ const CommandPalette = () => {
             transition={{ duration: 0.25 }}
             data-lenis-prevent
           >
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={close} />
+            <div className="absolute inset-0 bg-black/75" onClick={close} />
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label="Command menu"
-              className="spin-border relative w-full max-w-xl rounded-3xl bg-surface shadow-[0_40px_120px_-20px_rgba(254,67,0,0.45)]"
+              className="relative w-full max-w-xl rounded-3xl border border-white/15 bg-surface shadow-[0_40px_100px_-20px_rgba(0,0,0,0.9)]"
               initial={{ opacity: 0, y: -24, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -16, scale: 0.96 }}

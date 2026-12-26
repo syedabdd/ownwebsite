@@ -34,7 +34,6 @@ export default function RootLayout({
         </noscript>
         <Providers>
           <Preloader />
-          <div className="grain no-print" aria-hidden />
           <ScrollProgress />
           <CustomCursor />
           <CommandPalette />

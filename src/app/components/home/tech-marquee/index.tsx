@@ -37,7 +37,7 @@ const Items = ({ items, variant }: { items: string[]; variant: "orange" | "dark"
 /** Two crossing bands of the tech stack; scrolling speeds them up, flips direction and slants them. */
 const TechMarquee = () => (
   <section className="no-print relative py-16 md:py-28 overflow-x-clip" aria-label="Tech stack">
-    <div className="-rotate-3 -mx-6 bg-primary py-4 md:py-6 shadow-[0_30px_80px_-20px_rgba(254,67,0,0.6)] relative z-10">
+    <div className="-rotate-3 -mx-6 bg-primary py-4 md:py-6 relative z-10">
       <VelocityMarquee baseVelocity={-2.2}>
         <Items items={ROW_ONE} variant="orange" />
       </VelocityMarquee>
